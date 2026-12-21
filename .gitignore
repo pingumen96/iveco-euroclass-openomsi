@@ -1,0 +1,7 @@
+out/
+shots/
+__pycache__/
+*.log
+info.json
+percorsi.sh
+prev_*.png

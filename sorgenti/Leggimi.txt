@@ -1,0 +1,160 @@
+IVECO 380 EUROCLASS 12 m - versione 1.0 per openOMSI
+Modello, texture, script e suoni sono originali, generati da zero. Nessun file preso da altri bus.
+Pullman da linea a pianale alto (380.12.35), con il frontale originale a fari rettangolari.
+
+DUE VERSIONI NELL'ELENCO DEI BUS
+  EuroClass 12 m (345 CV, cambio sequenziale ZF 8 marce AVS)
+  EuroClass 12 m (345 CV, cambio automatico ZF 5 marce)
+
+IN MARCIA (tastiera italiana)
+  Maiusc+U   avvia tutto da solo (quadro, motore, marcia D)
+  .          freno di stazionamento
+  Maiusc+1   porta anteriore (entrata)
+  Maiusc+2   porta centrale (uscita)
+  W          tergicristalli: intermittente, lento, veloce, fermo
+  Maiusc+W   intermittente acceso / spento
+  Ctrl+W     lavavetri (tenere premuto), poi tre passate delle spazzole
+  Con le porte aperte il bus resta frenato: chiuderle per ripartire.
+  Alla fermata accostare bene al marciapiede e impostare la destinazione,
+  altrimenti i passeggeri non salgono.
+
+CAMBIO SEQUENZIALE
+  Con D (o dopo Maiusc+U) cambia da solo: sul display si legge "A4".
+  e' (e accentata)   marcia su, passa al manuale: sul display "5"
+  - (trattino)       marcia giu'
+  "5>4"              l'elettronica consiglia la 4a
+  Tab                frizione: innesta la marcia consigliata
+  D                  torna ai cambi da solo
+  Da fermo, - passa a N e poi a R.
+  Una scalata che manderebbe il motore fuori giri viene rifiutata.
+
+COMANDI CON IL MOUSE
+  Passando sopra un comando il gioco ne scrive il nome. Clic = aziona;
+  "trascinare" = tenere premuto e muovere il mouse.
+  Quadro, a sinistra
+    Fungo rosso           arresto di emergenza: spegne il motore e accende le 4 frecce.
+                          Va premuto di nuovo per poter riavviare.
+    Tasti a bilanciere    batteria, luci di posizione, anabbaglianti, retronebbia,
+                          luce autista, specchi riscaldati, prova spie, indicatori di linea
+    Manopola a sinistra del volante   luminosita' degli strumenti (trascinare)
+    Pomello accanto           azzera il contachilometri parziale
+  Quadro, a destra
+    Rallentatore, quattro frecce, luce gradini, freno di fermata,
+    pulsanti delle due porte, microfono (gong e prossima fermata sul display interno)
+  Console centrale
+    Aria condizionata, riscaldamento, botole, annuncio fermata, luci salone,
+    luci notturne azzurre, tendina parasole, finestrino
+    Orologio: a ogni clic ora, temperatura esterna (E), temperatura interna (I)
+    Cursori sotto il vano portaoggetti (trascinare): temperatura 16-28 gradi, ventola
+    Computer di bordo: LINEA, PERC., DEST., cifre, OK; FERM. = fermata successiva
+    Cassetto e sportello sopra i gradini della porta: si aprono
+  Intorno al volante
+    Centro del volante    clacson
+    Leva sinistra         clic = abbaglianti; trascinare in su / in giu' = frecce
+    Leva destra alta      tergicristalli: intermittente, lento, veloce, fermo
+    Punta della leva      lavavetri (tenere premuto)
+    Leva destra bassa     rallentatore a mano, posizioni 0-4
+    Chiave                primo clic = quadro; poi tenere premuto = avviamento
+                          (cambio in N); a motore acceso = spegne
+    Leva AVS              clic o spinta in avanti = marcia su; indietro = marcia giu'
+                          (solo sul sequenziale: l'automatico non ha la leva)
+    D N R                 pulsanti sulla console accanto al sedile
+    Pomello rosso a sinistra del sedile   freno di stazionamento
+    Bracciolo del sedile, vetro scorrevole dell'autista, tendina
+  Salone
+    Pulsanti di fermata; obliteratrice in cima ai gradini; maniglie delle due botole;
+    manopole gialle sulla parete prima di ogni porta: apertura di emergenza a bus fermo
+  Da fuori
+    Cinque sportelloni dei bagagli (tre a sinistra, due a destra), incernierati in alto:
+    clic = apre e chiude
+    Pulsante tondo accanto alla porta davanti: apre e chiude a bus fermo
+  Le spie si accendono tutte per due secondi quando si da' corrente.
+  Finestrino, botole e porte aperte fanno entrare rumore e aria di fuori.
+
+LIVREE (si scelgono nel gioco insieme al bus)
+  ARST Sardegna      azzurro con la fascia rossa e il marchio a cerchi (foto di bus veri)
+  FMS                Ferrovie Meridionali Sarde: ricostruita su poche foto, approssimata
+  Cotral Lazio       azzurro Cotral (foto di Wikimedia Commons)
+  SITA               approssimata: di questa livrea non ho trovato foto dell'esterno chiare
+  Trentino Trasporti bianco e rosso "Extraurbano"
+  ATL Livorno        azzurro con il numero su riquadro bianco
+  ARPA Abruzzo       approssimata
+  Azzurro extraurbano (di serie), senza nome di azienda
+  Cambiano con la livrea anche provincia e anno sulla targa, posto e colore del numero
+  aziendale. Numeri di flotta come quelli veri: ARST 06xx, FMS 87xx, Cotral 51xx,
+  SITA 40xx, Trentino 16xx, ATL K50xx, ARPA 10xx (le cifre finali seguono il numero
+  scelto nel gioco).
+  Alcune foto mostrano un solo lato del bus: gli altri lati sono completati a senso.
+
+MARCHI
+  Scritte IVECO ed EuroClass: ricalcate da loghi ufficiali.
+  Marchi delle aziende: ridisegnati a mano guardando le foto, quindi simili
+  ma non identici (FMS, SITA e ARPA i piu' lontani dall'originale). I marchi appartengono
+  ai rispettivi proprietari. Progetto amatoriale e gratuito, non collegato ne' approvato
+  da Iveco, Irisbus o dalle aziende citate.
+
+TARGHE
+  Formato italiano in uso dal 1999: bande blu, "I", anno e provincia.
+  Le combinazioni sono inventate.
+
+DA DOVE VENGONO LE MISURE
+  Scheda tecnica Iveco 380.12.35 EuroClass (gennaio 1996) e depliant (ottobre 1992):
+  12,00 x 2,50 x 3,265 m, passo 6,21 m, sbalzi 2,55 e 3,24 m,
+  carreggiate 2,106 e 1,854 m, pavimento a 1,118 m, altezza da terra 215 mm,
+  diametro di volta 17,77 m, tara 11.500 kg (3.800 davanti, 7.700 dietro).
+  Motore 8460.41S: 254 kW (345 CV) a 2100 giri, 1600 Nm a 1200 giri.
+  Cambio ZF S8-180: 8,73 / 6,38 / 4,63 / 3,44 / 2,54 / 1,86 / 1,35 / 1,00, RM 8,04, ponte 3,42.
+  Automatico ZF 5HP600: 3,43 / 2,01 / 1,42 / 1 / 0,83, RM 4,84, ponte 4,10.
+  Freni: dischi da 417 mm davanti, tamburi 410 x 220 dietro. Gomme 295/80 R22,5.
+  Gradini: porta davanti 362 / 300 / 282 mm, poi la pedana dell'autista e un gradino
+  verso il corridoio; porta centrale 362 / 252 / 252 / 252 mm. Porte larghe 850 mm.
+  https://www.tplitalia.it/produttori/Fiat-Iveco.php
+  Plancia: libretto Iveco per il personale di guida del 380 e una foto della plancia
+  del Cotral 5729 (Wikimedia Commons).
+  Carrozzeria: disegno della scheda tecnica (fianco, fronte, retro, pianta) e foto di
+  bus veri su Wikimedia Commons e su siti di appassionati.
+
+DA DOVE VENGONO GLI INTERNI
+  Pianale alto con 47 posti: undici file a sinistra, sei piu' quattro a destra (nessuna
+  davanti alla porta centrale), panchetta da cinque in fondo.
+  Sedili alti da linea con maniglia sul corridoio; stoffa scura a trattini colorati,
+  come sugli EuroClass Cotral e SITA. Cappelliere aperte con luci di lettura e bocchette.
+  L'autista sta sulla pedana davanti, un gradino sotto il corridoio.
+  Le misure dei singoli pezzi sono stimate a occhio. Nessuna foto e' nel mod.
+
+DA DOVE VIENE IL SUONO
+  Sintetico, con lo stesso metodo del MyWay (stesso motore 8460 e stessi cambi).
+  Il rumore nell'abitacolo e' stato misurato di nuovo su sette registrazioni fatte a bordo
+  di EuroClass veri: rispetto al MyWay rimbomba di piu' sui bassi e si sente piu' forte
+  il terzo ordine del motore. Dai video sono stati presi solo numeri (livelli, frequenze):
+  l'audio non e' nel mod.
+  A bordo:      https://www.youtube.com/watch?v=kv0ySMgO5Zg   (Cotral 5046)
+                https://www.youtube.com/watch?v=KufcEZm-ZtM   (SITA Sud 4065)
+                https://www.youtube.com/watch?v=DswX4j8p97Q   (ARST 0401)
+                https://www.youtube.com/watch?v=K-C4D0i9BB0   (ARST 0901)
+                https://www.youtube.com/watch?v=4iEW0hBRkXA   (AIR 38021)
+                https://www.youtube.com/watch?v=PNzeiYzsahI   (Autolinee Lettieri)
+                https://www.youtube.com/watch?v=jweStivINt8   (n. 5121, deposito di Priverno)
+  Esterno, motore da vicino, aria e porte: le misure del MyWay, elencate nel suo Leggimi.
+
+PROVATO NEL GIOCO (a vuoto, openOMSI 0.3.62)
+  Frenata a fondo in piano: 5,1 m/s2 con il cambio AVS, 4,9 con l'automatico
+  (da 50 km/h si ferma in circa 19-20 m).
+  0-30 km/h: 7 s con l'AVS, 4 s con l'automatico. Limitatore a 100 km/h.
+  Sterzo tutto girato: diametro di volta di circa 17,9 m alle ruote (scheda Iveco 17,77 m).
+  Volante a destra = ruote a destra. 16 passeggeri salgono dai gradini e si siedono.
+  71 comandi cliccati uno per uno nel gioco: rispondono tutti.
+
+STIME, NON DATI UFFICIALI
+  Tinte delle livree (a occhio dalle foto); disegno delle livree FMS, SITA e ARPA;
+  misure dei pezzi interni; altezza della pedana dell'autista.
+
+SEMPLIFICAZIONI
+  Niente vendita biglietti a bordo.
+  Gocce di openOMSI: il gioco riconosce vetri e spazzole, ma nelle immagini di prova
+  automatiche le gocce non si vedono (nemmeno sui bus di serie): controllate solo dal
+  registro del gioco.
+  Provato solo in openOMSI, non in OMSI 2 originale.
+
+I programmi Python che generano il bus sono qui:
+https://github.com/pingumen96/iveco-euroclass-openomsi
