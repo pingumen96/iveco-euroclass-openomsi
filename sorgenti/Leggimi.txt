@@ -1,4 +1,4 @@
-IVECO 380 EUROCLASS 12 m - versione 1.0 per openOMSI
+IVECO 380 EUROCLASS 12 m - versione 1.1 per openOMSI
 Modello, texture, script e suoni sono originali, generati da zero. Nessun file preso da altri bus.
 Pullman da linea a pianale alto (380.12.35), con il frontale originale a fari rettangolari.
 
@@ -73,23 +73,26 @@ COMANDI CON IL MOUSE
 
 LIVREE (si scelgono nel gioco insieme al bus)
   ARST Sardegna      azzurro con la fascia rossa e il marchio a cerchi (foto di bus veri)
-  FMS                Ferrovie Meridionali Sarde: ricostruita su poche foto, approssimata
-  Cotral Lazio       azzurro Cotral (foto di Wikimedia Commons)
+  FMS                Ferrovie Meridionali Sarde: i venti 380.12.35 del 1996-97, azzurri con il
+                     marchio e i numeri blu scuro (foto del 755 e dell'ex 769). Sui bus veri c'e'
+                     solo la sigla FMS, mai il nome per esteso
+  Cotral Lazio       azzurro Cotral: marchio e numero anche sul lunotto, come sul 5165
   SITA               approssimata: di questa livrea non ho trovato foto dell'esterno chiare
-  Trentino Trasporti bianco e rosso "Extraurbano"
-  ATL Livorno        azzurro con il numero su riquadro bianco
+  Trentino Trasporti rosso, con pannello anteriore, montanti del parabrezza e tetto bianchi
+  ATL Livorno        azzurro, bandiera verde e blu, numero su targhetta bianca (K5014)
   ARPA Abruzzo       approssimata
   Azzurro extraurbano (di serie), senza nome di azienda
   Cambiano con la livrea anche provincia e anno sulla targa, posto e colore del numero
-  aziendale. Numeri di flotta come quelli veri: ARST 06xx, FMS 87xx, Cotral 51xx,
+  aziendale. Numeri di flotta come quelli veri: ARST 06xx, FMS 750-769, Cotral 51xx,
   SITA 40xx, Trentino 16xx, ATL K50xx, ARPA 10xx (le cifre finali seguono il numero
   scelto nel gioco).
   Alcune foto mostrano un solo lato del bus: gli altri lati sono completati a senso.
 
 MARCHI
   Scritte IVECO ed EuroClass: ricalcate da loghi ufficiali.
-  Marchi delle aziende: ridisegnati a mano guardando le foto, quindi simili
-  ma non identici (FMS, SITA e ARPA i piu' lontani dall'originale). I marchi appartengono
+  FMS: ricalcato dal logo su Wikimedia Commons.
+  Altri marchi delle aziende: ridisegnati a mano guardando le foto, quindi simili
+  ma non identici (SITA e ARPA i piu' lontani dall'originale). I marchi appartengono
   ai rispettivi proprietari. Progetto amatoriale e gratuito, non collegato ne' approvato
   da Iveco, Irisbus o dalle aziende citate.
 
@@ -146,8 +149,16 @@ PROVATO NEL GIOCO (a vuoto, openOMSI 0.3.62)
   71 comandi cliccati uno per uno nel gioco: rispondono tutti.
 
 STIME, NON DATI UFFICIALI
-  Tinte delle livree (a occhio dalle foto); disegno delle livree FMS, SITA e ARPA;
+  Tinte delle livree (a occhio dalle foto); disegno delle livree SITA e ARPA;
   misure dei pezzi interni; altezza della pedana dell'autista.
+
+NOVITA' DELLA 1.1
+  Carrozzeria rifatta su foto e disegni del bus vero: frontale, coda, vetri, gruppo clima.
+  Livrea FMS rifatta come quella delle Ferrovie Meridionali Sarde; corrette Cotral,
+  Trentino, ATL e la posizione dei loghi ARPA, SITA e ARST.
+  Luci di notte: aloni sui fanali, luci d'ingombro sul tetto, targa posteriore illuminata.
+  Interni: tolte le fessure di soffitto e porta anteriore, sistemate cappelliera e gradini.
+  Guida, cambio e suoni sono quelli della 1.0.
 
 SEMPLIFICAZIONI
   Niente vendita biglietti a bordo.

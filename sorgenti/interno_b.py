@@ -109,7 +109,7 @@ prism(dash, [(5.590, PL), (5.590, 1.185), (5.612, 1.215), (5.76, 1.262), (5.90, 
 for nm, x0, x1, z0, z1, y, ev, mat in (('cassetto', .395, .690, .985, 1.150, 5.590, 'Cassetto', BLU), ('armadietto', .80, 1.08, .985, 1.190, 5.735, 'Armadietto', DP)):
     m = ctrl(nm, ev, [('rot', nm, 75)], (x0, y, z0), (1, 0, 0)) if nm == 'cassetto' else ctrl(nm, ev, [('rot', nm, 75)], (x0, y, z0), (1, 0, 0))
     m.box((x0, y - .012, z0), (x1, y - .001, z1), mat); m.tube([((x0 + x1) / 2, y - .022, z1 - .035), ((x0 + x1) / 2, y - .008, z1 - .035)], .011, GR, 12); dash.quad((x0 + .006, y - .0007, z0 + .006), (x1 - .006, y - .0007, z0 + .006), (x1 - .006, y - .0007, z1 - .006), (x0 + .006, y - .0007, z1 - .006), BLK)
-dash.tube(crom([(1.135, 5.76, .62), (1.135, 5.755, 1.00), (1.130, 5.75, 1.30), (1.100, 5.75, 1.345), (.95, 5.76, 1.35), (.86, 5.78, 1.30)], 20), .014, NP, 8)      # grab handle at the front edge of the door
+dash.tube(crom([(x, yside(D1[1], z) - .03 + dy, z) for x, dy, z in ((1.135, .005, .62), (1.135, .003, 1.00), (1.130, 0, 1.30), (1.100, 0, 1.345), (.95, .005, 1.35), (.86, .02, 1.30))], 20), .014, NP, 8)      # grab handle at the front edge of the door, which the round corner of the front sets back
 # ---------------------------------------------------------------- driver's side wall: sill with vents, panel, pocket, parking brake
 it.box((-1.205, 4.30, PL), (-1.140, 5.56, 1.285), BLU, skip='-z -x'); it.box((-1.222, 4.30, 1.285), (-1.118, 5.56, 1.318), PLG)
 for y in (4.55, 4.95): it.quad((-1.200, y, 1.3190), (-1.140, y, 1.3190), (-1.140, y + .26, 1.3190), (-1.200, y + .26, 1.3190), 'ec_griglia.dds')
@@ -118,9 +118,9 @@ m.tube([fb_, fb_ + [0, .010, .055], fb_ + [0, .012, .075]], [.008, .007, .007], 
 # sliding pane of the driver's window: frame and handle go with the glass
 fi = M('finestrino_telaio'); ya, yb = WIND[0] + .005, 5.195; xw = lambda z: -(float(wz(z)) - .020); zs = (ZD[0] + .01, ZD[1] - .01)
 for (y0, z0), (y1, z1) in (((ya, zs[0]), (ya, zs[1])), ((yb, zs[0]), (yb, zs[1])), ((ya, zs[0]), (yb, zs[0])), ((ya, zs[1]), (yb, zs[1]))): fi.tube([(xw(z0), y0, z0), (xw(z1), y1, z1)], .011, BLK, 4)
-fi.box((-1.212, yb - .045, 2.10), (-1.186, yb - .02, 2.24), NP); ctrl('finestrino_telaio', 'Finestrino_autista', [('tra', 'finestrino', -.24)], (0, 5.07, 2.2), (0, 1, 0)); it.box((-1.232, 5.195, ZD[0]), (-1.200, 5.215, ZD[1]), NP)
+fi.box((xw(2.17) + .018, yb - .045, 2.10), (xw(2.17) + .044, yb - .02, 2.24), NP); ctrl('finestrino_telaio', 'Finestrino_autista', [('tra', 'finestrino', -.24)], (0, 5.07, 2.2), (0, 1, 0)); it.tube([(-(float(wz(ZD[0])) - .004), 5.205, ZD[0]), (-(float(wz(ZD[1])) - .004), 5.205, ZD[1])], .011, NP, 6)      # upright between the two panes, in the plane of the glass
 # dark curtain, gathered behind the driver's window so that it leaves the mirror free
-t = np.linspace(0, 1, 25); P = np.zeros((25, 2, 3)); P[:, :, 0] = (-1.150 - .014 * np.cos(t * 2 * pi * 4))[:, None]; P[:, :, 1] = (4.34 + .12 * t)[:, None]; P[:, 0, 2] = 1.40; P[:, 1, 2] = 2.44; uv_ = np.stack([np.repeat(t[:, None], 2, 1), np.repeat([[1, 0]], 25, 0)], -1); it.grid(P, 'ec_tenda.dds', uv_); it.grid(P, 'ec_tenda.dds', uv_, flip=True)
+t = np.linspace(0, 1, 25); P = np.zeros((25, 2, 3)); P[:, :, 0] = (-1.150 - .014 * np.cos(t * 2 * pi * 4))[:, None]; P[:, 1, 0] += float(wz(1.40) - wz(2.44)); P[:, :, 1] = (4.34 + .12 * t)[:, None]; P[:, 0, 2] = 1.40; P[:, 1, 2] = 2.44; uv_ = np.stack([np.repeat(t[:, None], 2, 1), np.repeat([[1, 0]], 25, 0)], -1); it.grid(P, 'ec_tenda.dds', uv_); it.grid(P, 'ec_tenda.dds', uv_, flip=True)
 # ---------------------------------------------------------------- steering wheel and column
 SWC = np.array([-.67, 5.10, 1.53]); TILT = 34; MB = mv(*SWC) @ rot('x', TILT); axw = MB[:3, 2]; Yw = MB[:3, 1]; stw = Mesh('v'); a = np.linspace(0, 2 * pi, 49); R = .233; VO, VC = 'ec_volante.dds', 'ec_volante_c.dds'; b_ = np.linspace(0, 2 * pi, 13)
 stw.grid(np.array([np.stack([(R + .0165 * np.cos(b_)) * cos(t), (R + .0165 * np.cos(b_)) * sin(t), .0165 * np.sin(b_)], 1) for t in a]), VO); f_ = lambda w, e: np.sign(w) * np.abs(w) ** e; an = np.linspace(0, 2 * pi, 17)
@@ -156,13 +156,14 @@ keys = [('1', 'IBIS_1'), ('2', 'IBIS_2'), ('3', 'IBIS_3'), ('LINEA', 'IBIS_setmo
 for k, (t, ev) in enumerate(keys):
     nm = 't_avm_' + t.strip('.').lower(); u, v, w = .032 + .0470 * (k % 4), .084 - .0225 * (k // 4), .0100; m = M(nm); m.box((u - w, v - w, 0), (u + w, v + w, .0080), NP, M=F_v.M, skip='-z +z'); m.quad(*F_v.q(u - w, v - w, u + w, v + w, .0080), 'ec_tondi.dds', tile(TONDI.index(t), 8, 4)); ctrl(nm, ev, led='elec_busbar_main', atlas='ec_tondi')
 # ---------------------------------------------------------------- above the windscreen: destination display (leaning with the glass), side display behind the big pane, blind, mirror
-za_, zb_ = A(2.44), A(2.665); ya_, yb_ = 5.700, 5.645                      # the glass is 3 cm in front of the corners of the display
-it.box((-1.02, 5.585, A(2.385)), (1.02, 5.620, A(2.755)), MT); it.quad((.96, ya_ + .002, za_ - .04), (-.96, ya_ + .002, za_ - .04), (-.96, yb_ - .006, zb_ + .045), (.96, yb_ - .006, zb_ + .045), BLK)
+fyx = lambda x, z: float(front_y(x, float(wz(z)), float(yfz(z)), dfz(z), pfz(z), tap=rient(z)))          # the windscreen in plan at height z
+za_, zb_ = A(2.44), A(2.665); ya_, yb_ = fyx(.96, za_ - .04) - .02, fyx(.96, zb_ + .045) - .01      # leaning with the glass, its ends 1-2 cm behind it
+yh_ = fyx(.97, A(2.755)) - .022; it.box((-.97, yh_ - .03, A(2.385)), (.97, yh_, A(2.755)), MT); it.quad((.96, ya_ + .002, za_ - .04), (-.96, ya_ + .002, za_ - .04), (-.96, yb_ - .006, zb_ + .045), (.96, yb_ - .006, zb_ + .045), BLK)
 for x0, x1 in ((-.96, -.90), (.90, .96)): it.quad((x1, ya_ + .002, za_ - .04), (x0, ya_ + .002, za_ - .04), (x0, yb_ - .006, zb_ + .045), (x1, yb_ - .006, zb_ + .045), BLK)
 for nm, d_, tx in (('display_ant', .003, 'ec_display.dds'), ('display_ant_txt', .006, 'ec_testo.dds')): M(nm).quad((.90, ya_ + d_, za_), (-.90, ya_ + d_, za_), (-.90, yb_ + d_, zb_), (.90, yb_ + d_, zb_), tx)
-it.box((1.172, 3.76, 2.555), (1.200, 4.74, 2.765), BLK)
-for nm, x_, tx in (('display_lat', 1.203, 'ec_display.dds'), ('display_lat_txt', 1.205, 'ec_testo.dds')): M(nm).quad((x_, 3.80, 2.60), (x_, 4.70, 2.60), (x_, 4.70, 2.7125), (x_, 3.80, 2.7125), tx)
+fascia(it, 1, 3.76, 4.74, 2.555, 2.765, .078, .050, BLK, out=True)
+for nm, d_, tx in (('display_lat', .047, 'ec_display.dds'), ('display_lat_txt', .045, 'ec_testo.dds')): M(nm).quad((xmur(2.60, d_), 3.80, 2.60), (xmur(2.60, d_), 4.70, 2.60), (xmur(2.7125, d_), 4.70, 2.7125), (xmur(2.7125, d_), 3.80, 2.7125), tx)
 it.box((-.42, YP - .034, 2.715), (.42, YP - .017, 2.85), BLK); it.tube([(-.30, YP - .025, 2.85), (-.30, YP - .025, 2.95)], .008, NP, 6); it.tube([(.30, YP - .025, 2.85), (.30, YP - .025, 2.95)], .008, NP, 6)
 for nm, y_, tx in (('display_int', YP - .036, 'ec_display.dds'), ('display_int_txt', YP - .038, 'ec_testo.dds')): M(nm).quad((-.38, y_, 2.735), (.38, y_, 2.735), (.38, y_, 2.83), (-.38, y_, 2.83), tx)
-m = ctrl('tendina', 'Tendina_parasole', [('tra', 'tendina', -.31)], (0, 5.576, 2.4), (0, 0, 1)); m.box((-1.04, 5.574, 2.405), (-.22, 5.578, 2.735), 'ec_tendina.dds'); m.tube([(-1.05, 5.576, 2.405), (-.21, 5.576, 2.405)], .009, GR, 8); m.box((-.66, 5.570, 2.375), (-.60, 5.582, 2.405), GR); it.box((-1.07, 5.562, 2.425), (-.19, 5.605, 2.745), PLG, skip='+y')
+yt_ = yh_ - .075; m = ctrl('tendina', 'Tendina_parasole', [('tra', 'tendina', -.31)], (0, yt_, 2.4), (0, 0, 1)); m.box((-1.04, yt_ - .002, 2.405), (-.22, yt_ + .002, 2.735), 'ec_tendina.dds'); m.tube([(-1.05, yt_, 2.405), (-.21, yt_, 2.405)], .009, GR, 8); m.box((-.66, yt_ - .006, 2.375), (-.60, yt_ + .006, 2.405), GR); it.box((-1.07, yt_ - .014, 2.425), (-.19, yt_ + .029, 2.745), PLG, skip='+y')
 P, Nn = rbox(-.10, 5.38, 2.40, .30, .05, .13, p=5); it.grid(P, NP, N=Nn); it.tube([(-.10, 5.40, 2.46), (-.10, 5.42, 2.60), (-.10, 5.42, 2.76)], .008, NP, 8); M('specchio_int').quad((-.235, 5.352, 2.345), (.035, 5.352, 2.345), (.035, 5.352, 2.455), (-.235, 5.352, 2.455), 'reflexion2.bmp', ((1, 0), (0, 0), (0, 1), (1, 1)))

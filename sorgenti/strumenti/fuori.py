@@ -1,5 +1,6 @@
 # run it from the sorgenti folder: python strumenti/fuori.py scratch_folder
 # which inside pieces stick out through the roof or the sides
+import os, sys; sys.path.insert(0, os.getcwd()); os.environ['EC_ASSETTO'] = '0'      # checked on the model as built, before assetto.py puts the heights right (walls and ceiling move with what hangs from them)
 src = open('model.py', encoding='utf-8').read(); i = src.rindex("json.dump("); i = src.rfind('\n', 0, i) + 1
 ns = {'__file__': 'model.py', '__name__': 'x'}; exec(compile(src[:i], 'model.py', 'exec'), ns)
 import numpy as np

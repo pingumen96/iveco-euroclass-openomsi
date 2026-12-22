@@ -96,6 +96,8 @@ ALL += w('ec_motore.osc', '''
 {macro:ec_numero_frame}
 	' ec_num_pos (place and colour) and ec_num_tipo (how it is written) are set by the livery
 	(L.L.ec_num_pos) (S.L.ec_num_pos)
+	' the livery also says whether the engine lid has the long slot
+	(L.L.ec_feritoia_via) (S.L.ec_feritoia_via)
 	(L.$.number) (S.$.ec_num_t)
 	(L.L.ec_num_tipo) 1 =
 	{if}
@@ -104,8 +106,8 @@ ALL += w('ec_motore.osc', '''
 	{endif}
 	(L.L.ec_num_tipo) 2 =
 	{if}
-		' FMS 8701-8740
-		"87" (L.$.number) 1 $cutBegin $+ (S.$.ec_num_t)
+		' Ferrovie Meridionali Sarde 750-769, the twenty coaches bought in 1996-97
+		(L.$.number) $StrToFloat 101 - 20 % 750 + $IntToStr (S.$.ec_num_t)
 	{endif}
 	(L.L.ec_num_tipo) 3 =
 	{if}

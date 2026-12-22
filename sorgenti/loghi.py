@@ -78,35 +78,63 @@ def targa(posto, prov, anno, sx=1800):
         for y in (9, 101): d.ellipse([(x - 3) * mm, (y - 3) * mm, (x + 3) * mm, (y + 3) * mm], fill=(26, 28, 32, 255))
     return im
 # ---------------------------------------------------------------- EuroClass and its operators (drawn freehand, simplified: not copies of the real marks)
-def euroclass(h=200, c=None):
-    """model name on the sides: light italic letters, chromed or in one colour"""
-    t = text('EuroClass', 'trebucit.ttf', h * 1.25, (255, 255, 255)); m = t.getchannel('A'); m = m.resize((m.width, h), Image.LANCZOS)
-    return flat(m, c) if c else wave(m, h)
-def anello(h, c, w=.16, gap=(-60, -20)):
-    """ring with a small gap and a point, the 'o' of the cotral mark"""
-    k = 4; S = h * k; m = Image.new('L', (S, S)); d = ImageDraw.Draw(m); r = S / 2; ww = int(S * w)
-    d.arc([ww / 2, ww / 2, S - ww / 2, S - ww / 2], gap[1], 360 + gap[0], fill=255, width=ww)
-    a = radians(gap[1]); cx, cy = r + (r - ww / 2) * cos(a), r + (r - ww / 2) * sin(a); d.polygon([(cx - ww, cy - ww * .2), (cx + ww, cy - ww * .2), (cx + ww * .1, cy + ww * 1.1)], fill=255)
-    return flat(m.resize((h, h), Image.LANCZOS), c)
+def euroclass(h=200, c=(238, 236, 226), riga='l'):
+    """name on the sides: upright bold letters with 'by ORLANDI' in small under them, at the left or (riga='r') at the right (photos of K5014 and 1656)"""
+    a = text('EuroClass', 'trebucbd.ttf', h * 1.25, c, .92, stroke=max(1, int(h * .02)), sc=c); b = text('by ORLANDI', 'trebucbd.ttf', h * .52, c, .92); return shadow(stack(a, b, gap=int(h * .16), align=0 if riga == 'l' else 1), 0, max(1, int(h * .02)), (20, 24, 30), 1, 120)
+def tratto(d, P, w, c=255):
+    """line of constant width through the points P, with square ends"""
+    P = np.array(P, float); t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); n = t[:, ::-1] * [1, -1] * w / 2; d.polygon([tuple(p) for p in np.vstack([P + n, (P - n)[::-1]])], fill=c)
+def arco(cx, cy, r, a0, a1, n=60): return [(cx + r * cos(radians(a)), cy + r * sin(radians(a))) for a in np.linspace(a0, a1, n)]
 def cotral(h=200, c=(252, 252, 252)):
-    a = text('c', 'segoeuisl.ttf', h * 1.30, c); b = text('tral', 'segoeuisl.ttf', h * 1.30, c); x = int(h * .74)
-    return row(a, anello(x, c, .15), b, gap=int(h * .03), valign=1.0)
-def fms(h=200, c=(252, 252, 252), sub=True):
-    t = text('FMS', 'arialbi.ttf', h * 1.25, c, 1.10); bar = Image.new('RGBA', (t.width, max(2, int(h * .10))), (196, 32, 40, 255)); o = stack(t, bar, gap=int(h * .04))
-    return stack(o, text('Ferrovie Meridionali Sarde', 'arialbi.ttf', h * .30, c), gap=int(h * .10)) if sub else o
+    """c and o in one line round a dot, open letters (front of 5042 and side of 5252)"""
+    k = 4 * h / 247; m = Image.new('L', (int(920 * k), int(260 * k))); d = ImageDraw.Draw(m); K = lambda L: [((x - 40) * k, (y - 32) * k) for x, y in L]; T = lambda L, w=35: tratto(d, K(L), w * k)
+    T(arco(140, 170, 75, -90, -360) + arco(314, 168, 99, -178, 135, 120)); x, y = K([(313, 167)])[0]; r = 48 * k; d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+    T([(490, 50), (490, 188)] + arco(555, 190, 65, 180, 100)); d.rectangle([*K([(490, 82)])[0], *K([(543, 112)])[0]], fill=255)
+    T([(615, 240), (615, 152)] + arco(672, 150, 57, 180, 262)); T(arco(755, 150, 63, -88, 0) + [(818, 237)]); T(arco(765, 206, 62, -40, -268)); T([(900, 38), (900, 188)] + arco(965, 190, 65, 180, 100))
+    return cut(flat(m.resize((m.width // 4, m.height // 4), Image.LANCZOS), c), 0)
+def regione_lazio(h=200):
+    """arms and name on the tail of the Cotral coaches (side of 5307), simplified"""
+    k = 4 * h / 250; im = Image.new('RGBA', (int(680 * k), int(250 * k))); d = ImageDraw.Draw(im); P = lambda *L: [(x * k, y * k) for x, y in L]; W = (244, 248, 250, 255)
+    O = [(56, 4), (134, 4), (188, 62), (188, 178), (134, 244), (56, 244), (2, 178), (2, 62)]; d.polygon(P(*O), fill=(236, 226, 186, 255)); Q = [(95 + (x - 95) * .86, 124 + (y - 124) * .86) for x, y in O]; d.polygon(P(*Q), fill=(232, 214, 196, 255))
+    d.polygon(P((60, 22), (95, 22), (95, 118), (20, 118), (20, 66)), fill=(96, 84, 150, 255)); d.polygon(P((95, 22), (130, 22), (170, 66), (170, 118), (95, 118)), fill=(176, 160, 96, 255)); d.polygon(P((20, 130), (95, 130), (95, 226), (62, 226), (20, 174)), fill=(206, 76, 58, 255)); d.polygon(P((95, 130), (170, 130), (170, 174), (128, 226), (95, 226)), fill=(170, 92, 104, 255)); d.polygon(P((95, 62), (128, 96), (128, 142), (95, 184), (62, 142), (62, 96)), fill=(226, 196, 200, 255))
+    w = int(9 * k)
+    for L in (((210, 8), (550, 8), (585, 44), (612, 14), (668, 14)), ((585, 44), (530, 120), (212, 120)), ((214, 230), (560, 230), (625, 120), (672, 120)), ((585, 190), (612, 230), (672, 230))): d.line(P(*L), fill=W, width=w, joint='curve')
+    for t, y, x1 in (('REGIONE', 66, 512), ('LAZIO', 176, 426)): q = text(t, 'arialbd.ttf', 96 * k, W[:3]); q = q.resize((int((x1 - 212) * k), int(74 * k)), Image.LANCZOS); im.alpha_composite(q, (int(212 * k), int(y * k - q.height / 2)))
+    return rs(im, im.width / 4, im.height / 4)
+def fms(h=200, c=(18, 22, 62)):
+    """mark of the Ferrovie Meridionali Sarde: heavy slanted letters cut by a thin line (traced from the picture on Wikimedia Commons)"""
+    return flat(outline(LG['FMS'], h), c)
 def sita(h=200, c=(252, 252, 252)):
     t = text('SITA', 'arialbi.ttf', h * 1.30, c, 1.12, stroke=0); s = Image.new('RGBA', (int(t.width * .92), max(2, int(h * .07))), tuple(c) + (255,))
     return stack(t, s, gap=int(h * .05), align=1.0)
-def tt(h=200, c=(28, 58, 132)):
-    """three bands of an arch over the name"""
-    k = 4; W = int(h * 1.2 * k); m = Image.new('RGBA', (W, W // 2)); d = ImageDraw.Draw(m)
-    for i, col in enumerate(((236, 140, 40), (64, 156, 220), (28, 58, 132))): r = W / 2 - i * W * .07; d.arc([W / 2 - r, W * .02 + i * W * .07, W / 2 + r, W * .98 - i * W * .07 + W * .5], 200, 340, fill=col + (255,), width=int(W * .055))
-    a = rs(cut(m), W / k, W / k * cut(m).height / cut(m).width); t = text('TRENTINO TRASPORTI', 'arialbd.ttf', h * .26, c, track=int(h * .02))
-    return stack(a, t, gap=int(h * .02))
-def extraurbano(h=120, c=(190, 34, 48)): return text('EXTRAURBANO', 'arialbd.ttf', h, c, 1.0)
-def atl(h=200, c=(252, 252, 252)):
-    t = text('ATL', 'arialbd.ttf', h * 1.30, c, 1.05); g = Image.new('RGBA', (t.width, max(2, int(h * .12))), (70, 170, 70, 255))
-    return stack(t, g, text('Azienda Trasporti Livornese', 'arial.ttf', h * .26, c), gap=int(h * .06))
+def tt(h=200, chiaro=False):
+    """two thin arches over the name, half dark and half light (fronts and sides of 1655-1663); chiaro: all white"""
+    k = 4; H = h * k; N, G_, Z = ((28, 44, 104), (232, 170, 48), (84, 170, 224)) if not chiaro else ((248, 248, 246),) * 3; P = lambda t, z, c: text(t, 'GILB____.TTF', H * z, c)
+    a, b = P('T', .62, N), P('REN', .48, N); g = int(H * .02); T = row(a, b, P('TI', .48, G_), P('NO', .48, N), Image.new('RGBA', (int(H * .05), 4)), P('T', .62, Z), P('RASPORTI', .48, Z), gap=g, valign=1.0)
+    W = T.width; im = Image.new('RGBA', (W, int(H * 1.02))); im.alpha_composite(T, (0, im.height - T.height)); d = ImageDraw.Draw(im)
+    for x0, x1, y0, top, c, w in ((.36, .80, .50, .02, N, .085), (.40, .74, .56, .20, G_, .075)):
+        X = np.linspace(-1, 1, 60); up = [((x0 + (x1 - x0) * (x + 1) / 2) * W, (top + (y0 - top) * abs(x) ** 2.2) * H) for x in X]; lo = [(p[0], p[1] + H * w * (1 - x * x)) for p, x in zip(up, X)]; d.polygon(up + lo[::-1], fill=c + (255,))
+    for x, y in ((.80, .30), (.845, .40)): d.polygon([(x * W, y * H), ((x + .03) * W, (y + .05) * H), ((x + .024) * W, (y + .12) * H), ((x - .006) * W, (y + .07) * H)], fill=N + (255,))
+    return rs(cut(im), cut(im).width / k, cut(im).height / k)
+def tt_segni(ppm=2000, c=(128, 24, 44)):
+    """dark red strokes on the left of the front: a long blade, a short one, three drops; the picture covers x 1.04 to .42 and z .92 to 1.33"""
+    im = Image.new('RGBA', (int(.62 * ppm), int(.41 * ppm)), tuple(c) + (0,)); d = ImageDraw.Draw(im); P = lambda L: [((1.04 - x) * ppm, (1.33 - z) * ppm) for x, z in L]
+    def liscia(L, n=14):
+        q = np.vstack([L[0], L, L[-1]]).astype(float); o = []
+        for i in range(len(L) - 1): p0, p1, p2, p3 = q[i:i + 4]; o += [tuple(.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3)) for t in np.linspace(0, 1, n)]
+        return o
+    d.polygon(P(liscia([(.965, 1.313), (.875, 1.268), (.785, 1.185), (.700, 1.078)]) + liscia([(.703, 1.060), (.790, 1.130), (.890, 1.225), (1.022, 1.313)])), fill=c)
+    d.polygon(P(liscia([(.548, 1.268), (.530, 1.200), (.532, 1.120)]) + liscia([(.545, 1.115), (.590, 1.185), (.668, 1.268)])), fill=c)
+    for x, z in ((.640, 1.014), (.540, .992), (.468, 1.038)): d.polygon(P(liscia([(x + .012, z + .058), (x - .018, z + .010), (x - .030, z - .055)]) + liscia([(x - .024, z - .058), (x + .022, z - .008), (x + .028, z + .045)])), fill=c)
+    return im
+def extraurbano(h=120, c=(124, 24, 42)): return text('EXTRAURBANO', 'arialbd.ttf', h, c, 1.0)
+def atl(h=200):
+    """green and dark blue flag beside the slanted name (front and side of K5014)"""
+    k = 4 * h / 945; X = 1.70; P = lambda L: [((x - 46) * X * k, (y - 32) * k) for x, y in L]; im = Image.new('RGBA', (int(918 * X * k), int(946 * k))); d = ImageDraw.Draw(im); V, B = (146, 216, 122, 255), (50, 48, 116, 255)
+    d.polygon(P([(225, 35), (492, 298), (205, 300), (158, 250)]), fill=V); d.polygon(P([(145, 333), (492, 328), (410, 675), (50, 680)]), fill=V); d.polygon(P([(48, 708), (328, 702), (380, 750), (318, 975)]), fill=B)
+    d.polygon(P([(430, 672), (518, 330), (580, 330), (594, 392), (612, 328), (868, 325), (845, 565), (962, 565), (945, 662), (752, 665), (788, 432), (735, 435), (712, 667), (578, 668), (560, 615), (515, 615), (500, 672)]), fill=B)
+    for q in ([(605, 435), (672, 432), (645, 635)], [(540, 515), (524, 586), (557, 586)]): d.polygon(P(q), fill=(0, 0, 0, 0))
+    return rs(im, im.width / 4, im.height / 4)
 def arpa(h=200, c=(252, 252, 252), sub=True):
     t = text('ARPA', 'GILB____.TTF', h * 1.30, c, 1.05)
     return stack(t, text('Autolinee Regionali Pubbliche Abruzzesi', 'GIL_____.TTF', h * .26, c), gap=int(h * .06)) if sub else t

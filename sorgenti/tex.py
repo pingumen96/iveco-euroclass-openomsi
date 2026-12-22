@@ -27,8 +27,18 @@ for k in range(28):
 save(g, 'ec_cappelliera', .03)
 # glass: alpha = opacity (and share of reflection)
 save(Image.new('RGB', (64, 64), (15, 19, 20)), 'ec_vetro', .80); save(Image.new('RGB', (64, 64), (60, 74, 72)), 'ec_vetro_int', .12); 
-gw, gh = 2048, 1134; yy, xx = np.mgrid[0:gh, 0:gw]; X = np.abs(1.30 - xx / gw * 2.60); Z = 2.75 - yy / gh * 1.44; ex = np.clip((X - 1.030) / .148, 0, 1); ez = np.maximum(np.clip((Z - 2.545) / .14, 0, 1), np.clip((1.525 - Z) / .122, 0, 1)); fr = np.clip((np.hypot(ex, ez) - .96) / .06, 0, 1)
-al = np.uint8(255 * (.22 + .78 * fr)); g = np.where(fr[..., None] > .5, np.array([15, 16, 18]), np.array([34, 44, 42])); save(Image.fromarray(np.uint8(g)), 'ec_vetro_ant', Image.fromarray(al))
+# windscreen: u runs round the glass from edge to edge, v down from the roof. Black frit on the glass all round, wider at the top where it hides the display box; the display itself shows through
+VE = I['VETRO']; gw, gh = 2048, 1024; yy, xx = np.mgrid[0:gh, 0:gw] + .5; S_ = (xx / gw - .5) * 2 * VE['se']; Z_ = VE['z1'] - yy / gh * (VE['z1'] - VE['z0'])
+def rr(sx, z0, z1, rt, rb):
+    """signed distance (m) from a rounded box |s| < sx, z0 < z < z1: negative inside"""
+    r = np.where(Z_ > (z0 + z1) / 2, rt, rb); qx = np.abs(S_) - (sx - r); qz = np.where(Z_ > (z0 + z1) / 2, Z_ - (z1 - r), (z0 + r) - Z_)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0) - r
+dv = rr(VE['se'] - .060, VE['z0'] + .028, 2.430, .17, .07); dd = rr(.935, 2.440, 2.676, .02, .02); dist = np.minimum(dv, dd)
+fr = np.clip(dist / .014 + .5, 0, 1); dots = (np.hypot((xx % 12) - 6, (yy % 12) - 6) < 6 * np.clip((dv + .030) / .030, 0, 1)) & (dv > -.030) & (dv < 0)      # frit fading out in dots at the edge of the clear glass
+fr = np.maximum(fr, dots * 1.0); disp = (dd < 0) & (dv > 0); fr = fr * 0          # no frit: the glass of this bus sits in a rubber, clear to its edge (photos of the survey)
+col = np.where(fr[..., None] > .5, np.array([13, 14, 15]), np.where(disp[..., None], np.array([18, 22, 22]), np.array([34, 44, 42])))
+al = np.uint8(255 * np.where(disp, .34 + .66 * fr, .27 + .73 * fr)); save(Image.fromarray(np.uint8(col)), 'ec_vetro_ant', Image.fromarray(al))
+col = np.where(fr[..., None] > .5, np.array([16, 17, 18]), np.array([60, 74, 72])); save(Image.fromarray(np.uint8(col)), 'ec_vetro_ant_int', Image.fromarray(np.uint8(255 * (.12 + .88 * fr))))
 g = Image.new('RGB', (256, 256), (14, 14, 15)); d = ImageDraw.Draw(g)
 for k in range(8): d.rectangle([6, k * 32 + 4, 249, k * 32 + 15], fill=(58, 60, 63)); d.rectangle([6, k * 32 + 15, 249, k * 32 + 18], fill=(90, 92, 95))
 save(g, 'ec_griglia', .06)
@@ -69,33 +79,47 @@ def lamps(on):
         col = glow if on and glow else c; d.rounded_rectangle([x0, y0, x1, y1], 12, fill=tuple(int(v * .55) for v in col)); d.rounded_rectangle([x0 + 5, y0 + 5, x1 - 5, y1 - 5], 10, fill=col)
         for x in range(x0 + 10, x1 - 6, rib): d.line([(x, y0 + 8), (x, y1 - 8)], fill=tuple(int(min(255, v * 1.12 + 6)) for v in col), width=2)
     lens(780, 14, 1012, 88, (206, 110, 34), (255, 160, 40), 10); lens(780, 270, 1012, 344, (150, 20, 22), (255, 40, 36), 10)
-    for x, retro in ((512, False), (768, True)):                              # rear clusters 3 x 2, inner column on the left: tail / brake / indicator above, fog or reverse / tail / indicator below
+    for x in (512, 768):                                                      # rear clusters 3 x 2, inner column on the left (rear photo of the survey): reversing lamp / brake / indicator above, tail / fog / tail below
         d.rectangle([x, 512, x + 255, 1023], fill=(20, 20, 21)); w_ = 85
         RED, RON = (172, 26, 30), (255, 40, 34); AMB, AON = (214, 122, 40), (255, 160, 40)
-        for c_, r_, col, on_ in ((0, 0, RED, RON), (1, 0, RED, (255, 34, 30)), (2, 0, AMB, AON), (1, 1, RED, RON), (2, 1, AMB, AON), (0, 1, *(((206, 208, 208), (255, 252, 244)) if retro else (RED, RON)))):
+        for c_, r_, col, on_ in ((0, 0, (206, 208, 208), (255, 252, 244)), (1, 0, RED, (255, 34, 30)), (2, 0, AMB, AON), (0, 1, (150, 22, 26), RON), (1, 1, (226, 52, 30), (255, 70, 40)), (2, 1, (126, 18, 24), RON)):
             lens(x + c_ * w_ + 3, 512 + r_ * 256 + 4, x + (c_ + 1) * w_ - 3, 512 + (r_ + 1) * 256 - 4, col, on_, 9)
     return g
 save(lamps(False), 'ec_fari', .22); save(lamps(True), 'ec_fari_on', .05)
 def front_lamp(on):
-    """headlamp unit drawn in metres along the surface (inner end on the left): blank panel | one rectangular lens with two reflectors behind it | clear indicator with amber bulb; below it the fog lamp"""
-    Q = I['FARO']; n, h = 2048, 512; g = Image.new('RGB', (n, 1024), (12, 12, 13)); d = ImageDraw.Draw(g); X = lambda v: v / Q['L'] * n; Y = lambda z: (Q['z1'] - z) / Q['H'] * h; r_ = np.random.default_rng(3)
-    d.rounded_rectangle([0, 0, n + 60, h - 1], 70, fill=(21, 22, 24)); d.rounded_rectangle([16, 16, n + 60, h - 18], 58, fill=(11, 11, 12))
-    # lens: u 0 inner .. 1 outer
-    a0, a1, b0, b1 = int(X(Q['l0'])), int(X(Q['l1'])), int(Y(.995)), int(Y(.845)); w, e = a1 - a0, b1 - b0; v, u = np.mgrid[0:e, 0:w] / np.array([e, w])[:, None, None]; asp = w / e; div = .315
-    dx, dy = (u - .155) * asp, v - .5; rr = np.hypot(dx, dy); inn = 196 - 56 * v + 54 * np.exp(-((rr - .40) / .07) ** 2) - 88 * np.exp(-(rr / .135) ** 2) + 78 * np.exp(-((dx + .05) ** 2 + (dy + .05) ** 2) / .0016) + 26 * np.sin(np.arctan2(dy, dx) * 2 + .6) * (rr < .47)      # round main-beam reflector with its bulb shield
-    nc, nr = 9, 3; cu = np.clip(((u - div) / (1 - div) * nc).astype(int), 0, nc - 1); cr = np.clip((v * nr).astype(int), 0, nr - 1); ce = np.r_[0, np.cumsum(r_.uniform(.6, 1.5, 13))]; ce /= ce[-1]; ci = np.clip(np.searchsorted(ce, np.clip((u - div) / (1 - div), 0, 1), 'right') - 1, 0, 12); F_ = ndi.gaussian_filter(r_.uniform(-24, 24, (2, 13))[(v > .52).astype(int), ci], 4.0); fu, fv = ((u - div) / (1 - div) * nc) % 1, (v * nr) % 1; px, py = (u - .665) * asp, v - .50; rb = np.hypot(px, py)
-    out = 208 + F_ + 16 * np.sin((u - .665) * 9) * np.sign(v - .5) - 58 * np.exp(-((v - .02) / .12) ** 2) - 46 * np.exp(-((v - 1) / .16) ** 2) + 40 * np.exp(-(py / .13) ** 2) - 92 * np.exp(-(rb / .085) ** 2) + 120 * np.exp(-((px + .02) ** 2 + (py + .02) ** 2) / .0011) + 3.5 * np.sin(u * w / 7.0 * 2 * pi)
-    sh = np.where(u < div, inn, out); sh = np.where(np.abs(u - div) < .006, 96, sh); ed = np.minimum(np.minimum(u, 1 - u) * asp, np.minimum(v, 1 - v)); sh = sh * np.clip(.50 + ed / .05, 0, 1); col = np.clip(sh, 22, 250)[..., None] * np.array([.96, 1.0, 1.035])
+    """headlamp unit drawn in metres along the surface (inner end on the left): one rectangular lens over a chrome bowl with the bulb in its shield, then the clear indicator with its amber bulb; below it the fog lamp.
+    The black housing round it is geometry (model.py), here only what shows inside it"""
+    Q = I['FARO']; n, h = 2048, 512; g = Image.new('RGB', (n, 1024), (10, 10, 11)); d = ImageDraw.Draw(g); X = lambda v: v / Q['L'] * n; Y = lambda z: (Q['z1'] - z) / Q['H'] * h; r_ = np.random.default_rng(3)
+    def area(x0, x1, z0, z1):
+        a0, a1, b0, b1 = int(X(x0)), int(X(x1)), int(Y(z1)), int(Y(z0)); w, e = a1 - a0, b1 - b0; v, u = np.mgrid[0:e, 0:w] / np.array([e, w])[:, None, None]; return a0, b0, w, e, u, v
+    def glass(u, v, w, e, pitch=9):
+        """fine vertical flutes and rows of small prisms moulded in the lens"""
+        fl = 1 + .07 * np.sin(u * w / pitch * 2 * pi); row = (v * 7).astype(int); pr = ((u * w / 26 + .5 * row) % 1); return fl * (1 + .12 * (pr - .5) * (v > .40))
+    def smear(e, w, gy, gx, seed):
+        """soft random field stretched sideways: what a chrome reflector looks like through a fluted lens"""
+        q = np.random.default_rng(seed).random((gy, gx)); return np.asarray(Image.fromarray(np.uint8(q * 255)).resize((w, e), Image.BICUBIC), float) / 255
+    # main lens: clear glass over a chrome reflector, which shows as broken grey and white smears (photos of Cotral 5042 and 5156)
+    a0, b0, w, e, u, v = area(Q['l0'], Q['l1'], Q['lz0'], Q['lz1']); asp = w / e
+    s1, s2, s3 = smear(e, w, 5, 9, 11), smear(e, w, 9, 22, 12), smear(e, w, 14, 40, 13)
+    band = np.exp(-((v - .34 - .22 * (u - .5) - .10 * (s1 - .5)) / .07) ** 2)          # the bright streak where the sky shows in the reflector
+    sh = 96 + 52 * s1 + 30 * (s2 - .5) + 120 * band * (.4 + .6 * s3) + 70 * np.clip(s3 - .72, 0, 1) / .28 - 26 * np.clip(v - .70, 0, 1) / .3
+    edge = np.minimum(np.minimum(u, 1 - u) * asp, np.minimum(v, 1 - v)); sh = sh * glass(u, v, w, e) * np.clip(.62 + edge / .07, 0, 1)
+    col = np.clip(sh, 20, 246)[..., None] * np.array([.97, .99, 1.02])
     if on:
-        out_ = 205 + 30 * np.exp(-(rb / .55) ** 2) + F_ * .5 + 60 * np.exp(-(rb / .22) ** 2); inn_ = 128 + 40 * np.exp(-((rr - .38) / .08) ** 2); hi = 190 + 60 * np.exp(-(rr / .40) ** 2); sh = np.where(u < div, inn_, out_) * np.clip(.62 + ed / .05, 0, 1); col = np.clip(sh, 0, 255)[..., None] * np.array([1.06, 1.0, .88])
-    g.paste(Image.fromarray(np.uint8(np.clip(col, 0, 255))), (a0, b0)); d.rounded_rectangle([a0 - 4, b0 - 4, a1 + 4, b1 + 4], 16, outline=(8, 8, 9), width=9); d.rounded_rectangle([a0 + 6, b0 + 6, a1 - 6, b1 - 6], 10, outline=(92, 96, 100) if not on else (236, 228, 206), width=3)
-    # indicator: colourless outer part, amber glow of the bulb
-    a0, a1, b0, b1 = int(X(Q['i0'])), int(X(Q['i1'])), int(Y(1.000)), int(Y(.840)); w, e = a1 - a0, b1 - b0; v, u = np.mgrid[0:e, 0:w] / np.array([e, w])[:, None, None]; k = np.exp(-(((u - .42) / .34) ** 2 + ((v - .5) / .34) ** 2))[..., None]; rib = (1 + .07 * np.sin(v * e / 13 * 2 * pi) + .04 * np.sin(u * w / 15 * 2 * pi))[..., None]
-    c = ((1 - k * .62) * np.array([224, 204, 190]) + k * .62 * np.array([230, 138, 76])) * rib * (1.06 - .22 * v)[..., None] if not on else ((1 - k * .7) * np.array([255, 150, 40]) + k * .7 * np.array([255, 214, 120])) * rib
-    g.paste(Image.fromarray(np.uint8(np.clip(c, 0, 255))), (a0, b0)); d.rounded_rectangle([a0 - 4, b0 - 4, a1 + 4, b1 + 4], 18, outline=(8, 8, 9), width=9); d.rounded_rectangle([a0 + 6, b0 + 6, a1 - 6, b1 - 6], 12, outline=(236, 226, 218) if not on else (255, 196, 110), width=3)
-    # fog lamp 0..819 x 512..1023
-    d.rectangle([0, 512, 830, 1023], fill=(12, 12, 14)); v, u = np.mgrid[0:430, 0:740] / np.array([430, 740])[:, None, None]; ed = np.minimum(np.minimum(u, 1 - u) * 1.72, np.minimum(v, 1 - v)); sh = (150 - 46 * v + 16 * np.sin(u * 740 / 21 * 2 * pi) + 40 * np.exp(-(((u - .5) / .30) ** 2 + ((v - .46) / .30) ** 2))) * np.clip(.42 + ed / .13, 0, 1); m = Image.new('L', (740, 430)); ImageDraw.Draw(m).rounded_rectangle([0, 0, 739, 429], 96, fill=255)
-    g.paste(Image.fromarray(np.uint8(np.clip(sh[..., None] * np.array([.98, 1.0, 1.0]), 0, 255))), (40, 552), m); d.rounded_rectangle([40, 552, 779, 981], 96, outline=(60, 62, 65), width=10); d.rounded_rectangle([386, 742, 434, 778], 6, fill=(54, 60, 92)); return g
+        rr = np.hypot((u - .45) * asp, v - .5); col = np.clip((205 + 50 * np.exp(-(rr / .35) ** 2)) * glass(u, v, w, e) * np.clip(.75 + edge / .08, 0, 1), 0, 255)[..., None] * np.array([1.05, 1.0, .86])
+    g.paste(Image.fromarray(np.uint8(np.clip(col, 0, 255))), (a0, b0)); d.rectangle([a0, b0, a0 + w - 1, b0 + e - 1], outline=(70, 72, 74) if not on else (250, 240, 214), width=4)
+    # indicator: frosted white glass, the amber bulb only faintly behind it
+    a0, b0, w, e, u, v = area(Q['i0'], Q['i1'], Q['lz0'], Q['lz1']); asp = w / e; rr = np.hypot((u - .5) * asp, v - .5); s1 = smear(e, w, 4, 6, 14)
+    k = np.exp(-(rr / .13) ** 2)[..., None]; base = (186 + 26 * s1 - 30 * np.clip(rr - .25, 0, 1) - 22 * v)[..., None] * np.array([1.0, .985, .955])
+    col = base * (1 - .45 * k) + k * .45 * np.array([170, 112, 70]) if not on else np.clip((1 - k) * np.array([255, 150, 40]) * glass(u, v, w, e, 7)[..., None] + k * np.array([255, 226, 150]), 0, 255)
+    g.paste(Image.fromarray(np.uint8(np.clip(col, 0, 255))), (a0, b0)); d.rectangle([a0, b0, a0 + w - 1, b0 + e - 1], outline=(70, 72, 74) if not on else (255, 196, 110), width=4)
+    # thin black mullion between lens and indicator, parking lamp in the lens (lit only)
+    d.rectangle([int(X(Q['l1'])), int(Y(Q['lz1'])), int(X(Q['i0'])), int(Y(Q['lz0']))], fill=(8, 8, 9))
+    # fog lamp 0..819 x 512..1023 (20 x 8.5 cm, a black recess in the bumper): a flat rectangular lens with flutes over a chrome bowl
+    d.rectangle([0, 512, 830, 1023], fill=(10, 10, 11)); fw, fh = 700, 380; v, u = np.mgrid[0:fh, 0:fw] / np.array([fh, fw])[:, None, None]; dx, dy = (u - .56) * 2.35, v - .5; rr = np.hypot(dx, dy)
+    sh = (70 + 95 * np.clip(rr / .8, 0, 1) - 40 * np.exp(-((rr - .3) / .08) ** 2)) * (1 + .07 * np.sin(u * fw / 16 * 2 * pi)); sh = sh * (1 - .7 * np.exp(-(rr / .1) ** 2)) + 190 * np.exp(-((dx + .02) ** 2 + (dy + .03) ** 2) / .0012)
+    if on: sh = np.clip(sh * .5 + 215 * np.exp(-(rr / .55) ** 2), 0, 255)
+    m = Image.new('L', (fw, fh)); ImageDraw.Draw(m).rounded_rectangle([0, 0, fw - 1, fh - 1], 46, fill=255); g.paste(Image.fromarray(np.uint8(np.clip(sh[..., None] * np.array([.97, 1.0, 1.03]), 0, 255))), (60, 578), m); d.rounded_rectangle([60, 578, 60 + fw - 1, 578 + fh - 1], 46, outline=(58, 60, 63), width=8); return g
 save(front_lamp(False), 'ec_fari_ant', .30); save(front_lamp(True), 'ec_fari_ant_on', .05); front_lamp(False).save('prev_fari.png')
 # ------------------------------------------------------------------ signs
 g = Image.new('RGB', (1024, 512), (238, 240, 238)); d = ImageDraw.Draw(g)                        # white plates: upper half 360 x 110, lower half 520 x 110 (bands: loghi.targa)
@@ -110,6 +134,7 @@ save(Image.new('RGB', (64, 64), (250, 88, 30)), 'ec_lancetta', 1); save(Image.ne
 for k in ('',):
     g = Image.new('RGB', (1024, 128), (9, 9, 10)); d = ImageDraw.Draw(g); [d.rectangle([x * 8 + 2, y * 8 + 2, x * 8 + 5, y * 8 + 5], fill=(26, 20, 18)) for x in range(128) for y in range(16)]; save(g, 'ec_display' + k, .03)
 g = np.zeros((512, 256)); yy, xx = np.mgrid[0:512, 0:256]; dx = np.clip((np.abs(xx - 127.5) - 78) / 48, 0, 1); dy = np.clip((np.abs(yy - 255.5) - 218) / 36, 0, 1); g = np.clip(1 - np.hypot(dx, dy), 0, 1) ** 1.5 * 200; save(Image.new('RGB', (256, 512), (0, 0, 0)), 'ec_ombra', Image.fromarray(np.uint8(g)))
+_u, _v = np.meshgrid(np.linspace(0, 1, 256), np.clip(np.linspace(-1, 1, 128), 0, 1)); _l = sum(np.exp(-((_u - c) / .20) ** 2) for c in (.22, .78)) * (1 - .45 * _v) * .62 + .10; save(Image.fromarray(np.uint8(np.clip(_l[..., None] * (255, 236, 196), 0, 255))), 'ec_luce_targa', 1)      # the two small lamps over the rear plate
 save(Image.new('RGB', (64, 64), (235, 232, 220)), 'ec_bianco', 1); save(Image.new('RGB', (64, 64), (104, 99, 88)), 'ec_luce', 1); save(Image.new('RGB', (64, 64), (255, 112, 20)), 'ec_ambra', 1); save(Image.new('RGB', (64, 64), (130, 235, 185)), 'ec_verde', 1); 
 # sphere map for reflections: sky at the bottom of the picture, ground at the top
 n = 512; yy, xx = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1; h = yy + .12 * np.sin(xx * 9) * .25; sky = np.stack([np.interp(h, [-1, -.08, 0, .06, .5, 1], c) for c in ([46, 62, 74, 214, 168, 112], [46, 64, 76, 224, 196, 156], [44, 60, 70, 232, 224, 206])], -1)

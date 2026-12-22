@@ -10,10 +10,11 @@ Modello, texture, script e suoni sono **generati da programmi Python**: nessun f
 ## Cosa c'è
 
 - **Due versioni**: cambio sequenziale ZF a 8 marce (AVS) e automatico ZF a 5 marce, entrambe da 345 CV.
-- **8 livree**: ARST Sardegna, FMS, Cotral Lazio, SITA, Trentino Trasporti, ATL Livorno, ARPA Abruzzo e azzurro extraurbano.
+- **8 livree**: ARST Sardegna, FMS (Ferrovie Meridionali Sarde), Cotral Lazio, SITA, Trentino Trasporti, ATL Livorno, ARPA Abruzzo e azzurro extraurbano.
 - **71 comandi azionabili con il mouse**: plancia, leve, chiave, computer di bordo, finestrino, botole, obliteratrice, cinque bagagliai, aperture di emergenza.
 - **Interni da pullman**: pianale alto, 47 posti, cappelliere aperte con luci di lettura, gradini alle due porte, pedana dell'autista.
 - **Targhe italiane**, numeri aziendali come quelli veri, display di linea.
+- **Luci complete anche di notte**: fanali, luci d'ingombro sul tetto, targa, cruscotto, salone e gradini.
 - **Suoni sintetici**: il rumore in cabina è misurato su sette registrazioni fatte a bordo di EuroClass veri.
 - **Pioggia sui vetri** con tergicristalli, lavavetri, un po' di sporco.
 - **Fisica dalla scheda tecnica e provata nel gioco**: frenata a fondo di circa 5 m/s² in piano, limitatore a 100 km/h, diametro di volta di 17,9 m (scheda Iveco 17,77 m), ruote che sterzano dal lato giusto.
@@ -24,6 +25,8 @@ Modello, texture, script e suoni sono **generati da programmi Python**: nessun f
 | ![Gradini](immagini/gradini.jpg) | ![Coda](immagini/coda.jpg) |
 
 ![Le livree](immagini/livree.jpg)
+
+![Livrea delle Ferrovie Meridionali Sarde, di giorno e di notte](immagini/fms.jpg)
 
 ## Installazione
 
@@ -42,9 +45,10 @@ Va d'accordo con il [MyWay](https://github.com/pingumen96/iveco-myway-openomsi):
 
 - Provato **solo in openOMSI 0.3.62**, non in OMSI 2 originale.
 - Niente vendita di biglietti a bordo.
-- Le livree FMS, SITA e ARPA sono approssimate: delle versioni d'epoca ho trovato poche foto dell'esterno.
+- Le livree SITA e ARPA sono approssimate: delle versioni d'epoca ho trovato poche foto dell'esterno.
+- I Trentino Trasporti che ho visto in foto hanno il frontale ristilizzato: qui la livrea è adattata al frontale originale.
 - Tinte delle livree e misure dei pezzi interni sono stime.
-- I marchi delle aziende sono ridisegnati a mano: simili, non identici.
+- I marchi delle aziende sono ridisegnati a mano: simili, non identici. Quello FMS è ricalcato dal logo su Wikimedia Commons.
 
 ## Generare il bus dai sorgenti
 
@@ -60,6 +64,7 @@ cp percorsi.esempio.sh percorsi.sh   # poi scrivi dentro le tue cartelle
 | File | Cosa genera |
 |---|---|
 | `model.py`, `interno_a.py`, `interno_b.py`, `geo.py` | carrozzeria, interni, meccanica |
+| `assetto.py` | altezze della carrozzeria riportate a quelle della scheda tecnica |
 | `liv.py`, `loghi.py`, `loghi.json` | livree e marchi |
 | `tex.py`, `tex_i.py`, `icone.py`, `com.py` | texture, quadro, caratteri dei display |
 | `scr.py`, `comandi.py` | script: motore, cambio, porte, spie, comandi |
@@ -67,12 +72,13 @@ cp percorsi.esempio.sh percorsi.sh   # poi scrivi dentro le tue cartelle
 | `cfg.py` | file di configurazione, telecamere, specchi |
 | `strumenti/` | prove automatiche: foto dal gioco (`shot.sh`, `run.sh`), clic su ogni comando (`clic.py`), frenata e sterzata (`misura.py`), viste rapide del modello senza il gioco (`vista.py`) |
 
-`suoni_misure.json` ed `eventi.json` contengono solo numeri (livelli, frequenze, durate). Foto, video, dépliant e registrazioni consultati **non** sono nel repository.
+`suoni_misure.json` ed `eventi.json` contengono solo numeri (livelli, frequenze, durate). Foto, video, dépliant e registrazioni consultati **non** sono nel repository, e nemmeno la cartella `rif/` citata nei commenti (i punti misurati sulle foto).
 
 ## Da dove vengono le misure
 
 - [Scheda tecnica Iveco 380.12.35 EuroClass (1996) e dépliant (1992)](https://www.tplitalia.it/produttori/Fiat-Iveco.php): 12,00 × 2,50 × 3,265 m, passo 6,21 m, pavimento a 1,118 m, tara 11,5 t, motore 8460.41S da 345 CV e 1600 Nm, cambi ZF.
-- Carrozzeria: disegni della scheda tecnica e foto di bus veri su Wikimedia Commons.
+- Carrozzeria: disegni della scheda tecnica e foto di bus veri su Wikimedia Commons e su siti di appassionati.
+- Livrea FMS: foto del 755 e dell'ex 769 su [Photo Transport Italia](https://phototransportitalia.altervista.org/seleziona-regione/sardegna/arst-cagliari/autobus-ed-autosnodati-extraurbani/8750-8769-iveco-euroclass-380-10-29/) e [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Autobus_FMS.jpg).
 - Plancia: libretto Iveco per il personale di guida e una foto della plancia del Cotral 5729.
 - Suoni: le registrazioni consultate sono elencate in [Leggimi.txt](sorgenti/Leggimi.txt).
 

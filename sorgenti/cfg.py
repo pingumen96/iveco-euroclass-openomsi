@@ -1,4 +1,5 @@
-import sys, os, json
+import sys, os, json, struct
+import numpy as np
 from math import degrees
 B = sys.argv[1]; I = json.load(open('info.json')); Z = I['Z0']; AX0, AX1, ZC = I['AX0'], I['AX1'], I['ZC']; FL = I['FLOOR'] + Z
 def w(n, t): open(f'{B}/{n}', 'w', encoding='cp1252', newline='\r\n').write(t)
@@ -8,7 +9,7 @@ out = []; A = out.append
 def txt(var, font, ww, h, rgb): A(f'[texttexture]\n{var}\n{font}\n{ww}\n{h}\n0\n{N(*rgb)}\n')
 A('Iveco 380 EuroClass 12 m - modello originale\n\n[CTC]\nColorscheme\nTexture\\Livree\n0\n\n[CTCTexture]\nlivrea\nec_livrea.dds\n\n[CTCTexture]\nloghi\nec_decal.dds\n')
 AMB = (255, 120, 24)
-for v, f, ww, rgb in (('display_ant_t', 'EuroClass_LED', 512, AMB), ('display_lat_t', 'EuroClass_LED', 512, AMB), ('display_int_t', 'EuroClass_LED', 512, AMB), ('avm_riga1', 'EuroClass_LCD', 512, (150, 255, 200)), ('avm_riga2', 'EuroClass_LCD', 512, (150, 255, 200)), ('lcd_testo', 'EuroClass_LCD', 256, (18, 26, 14)), ('ident', 'EuroClass_TargaA', 512, (14, 15, 18)), ('ident', 'EuroClass_TargaP', 512, (14, 15, 18)), *[('ec_num_t', 'EuroClass_Numero', 256, c) for c in ((246, 246, 246), (20, 20, 22), (244, 158, 40), (74, 44, 40))], ('lcd_testo2', 'EuroClass_LCD', 256, (18, 26, 14)), ('ec_ora', 'EuroClass_LCD', 256, (255, 150, 40)), ('ec_km', 'EuroClass_LCD', 256, (236, 236, 230))): txt(v, f, ww, 128 if v == 'ident' else 64, rgb)
+for v, f, ww, rgb in (('display_ant_t', 'EuroClass_LED', 512, AMB), ('display_lat_t', 'EuroClass_LED', 512, AMB), ('display_int_t', 'EuroClass_LED', 512, AMB), ('avm_riga1', 'EuroClass_LCD', 512, (150, 255, 200)), ('avm_riga2', 'EuroClass_LCD', 512, (150, 255, 200)), ('lcd_testo', 'EuroClass_LCD', 256, (18, 26, 14)), ('ident', 'EuroClass_TargaA', 512, (14, 15, 18)), ('ident', 'EuroClass_TargaP', 512, (14, 15, 18)), *[('ec_num_t', 'EuroClass_Numero', 256, c) for c in ((246, 246, 246), (20, 20, 22), (244, 158, 40), (74, 44, 40))], ('lcd_testo2', 'EuroClass_LCD', 256, (18, 26, 14)), ('ec_ora', 'EuroClass_LCD', 256, (255, 150, 40)), ('ec_km', 'EuroClass_LCD', 256, (236, 236, 230)), ('ec_num_t', 'EuroClass_Numero', 128, (18, 22, 62))): txt(v, f, ww, 128 if v == 'ident' else 64, rgb)
 ENV = '[matl_envmap]\nec_riflessi.bmp\n%s\n'
 def mat(t, i, lod=0, inside=False, pioggia='Rain_Window_Norm_Wetness'):
     s = f'\n[matl]\n{t}\n{i}\n'
@@ -16,7 +17,7 @@ def mat(t, i, lod=0, inside=False, pioggia='Rain_Window_Norm_Wetness'):
     elif t in ('ec_cerchio.dds', 'ec_fari.dds', 'ec_fari_ant.dds', 'ec_targa.dds'): s += ENV % (.8 if t != 'ec_targa.dds' else .35)
     elif t in ('ec_vetro.dds', 'ec_vetro_ant.dds'): s += ENV % .55 + '[matl_alpha]\n2\n'
     elif t == 'ec_decal.dds': s += '[matl_alpha]\n2\n'
-    elif t == 'ec_vetro_int.dds': s += '[matl_alpha]\n2\n'
+    elif t in ('ec_vetro_int.dds', 'ec_vetro_ant_int.dds'): s += '[matl_alpha]\n2\n'
     elif t == 'ec_pioggia.dds': s += f'[matl_alpha]\n2\n\n[alphascale]\n{pioggia}\n\n[matl_noZwrite]\n'
     if inside and not t.startswith('ec_vetro'): s += '[matl_lightmap]\nec_luce.dds\nlights_cabina_v\n'
     return s
@@ -58,18 +59,26 @@ def doors(gl):
 A('\n[LOD]\n0.05\n')
 mesh('ombra', '[isshadow]\n\n[matl_alpha]\n2\n\n[matl_noZcheck]\n[matl_noZwrite]\n'); mesh('carrozzeria')
 # lamps
-def il(v, r, c, x, y, z): A(f'\n[interiorlight]\n{v}\n{N(r, *c, x, y, z + Z)}\n')
+import assetto
+ZN = lambda y, z, f=assetto.dz: z + Z + float(f(y, z + Z))      # heights of the model put right as model.py does (assetto.py)
+def il(v, r, c, x, y, z): A(f'\n[interiorlight]\n{v}\n{N(r, *c, x, y, ZN(y, z, assetto.dzi))}\n')
 WM = (255, 238, 210); il('lights_aut_v', 1.6, WM, -.2, 4.75, 2.85); il('lights_int_v', 3.4, WM, 0.0, 2.4, 2.85); il('lights_int_v', 3.4, WM, 0.0, -1.2, 2.85); il('lights_int_v', 3.4, WM, 0.0, -4.4, 2.85); il('lights_gradini_v', 1.5, WM, .95, sum(I['D1']) / 2, .95); il('lights_gradini_v', 1.5, WM, .95, sum(I['D2']) / 2, .95); il('lights_notte_v', 2.2, (60, 110, 255), 0.0, 1.2, 2.80); il('lights_notte_v', 2.2, (60, 110, 255), 0.0, -3.4, 2.80)
-def flare(x, y, z, dy, c, size, var, dx=0.0, f=1.0, ci=60, co=160): A(f'\n[light_enh_2]\n{N(x, y, z + Z, dx, dy, 0, 0, 0, 1, 0, 0, *c, size, ci, co)}\n{var}\n{f}\n0.1\n1\n0\n0.08\n\n')
+def flare(x, y, z, dy, c, size, var, dx=0.0, f=1.0, ci=60, co=160, grezzo=False): A(f'\n[light_enh_2]\n{N(x, y, z if grezzo else ZN(y, z), dx, dy, 0, 0, 0, 1, 0, 0, *c, size, ci, co)}\n{var}\n{f}\n0.1\n1\n0\n0.08\n\n')
+def pezzo(n, dove):
+    """middle of a lit part, read from the finished mesh: the glow sits before its lens, the farther the larger it is, or the body would cut it"""
+    b = open(f'{B}/Model/{n}.o3d', 'rb').read(); v = np.frombuffer(b, '<f4', struct.unpack_from('<H', b, 4)[0] * 8, 6).reshape(-1, 8)[:, [0, 2, 1]]; v = v[[bool(dove(*p)) for p in v]]; assert len(v), n; return [float(t) for t in (v.min(0) + v.max(0)) / 2]
+def bagliore(n, dove, c, size, var, dy, dx=0.0): x, y, z = pezzo(n, dove); a = .03 + .15 * size; flare(x + a * dx, y + a * dy, z, dy, c, size, var, dx=dx, grezzo=True)
+W_, A_, R_ = (255, 246, 225), (255, 150, 30), (255, 30, 24)
 for s, q in ((-1, 'l'), (1, 'r')):
-    flare(s * .93, 5.97, .90, 1, (255, 246, 225), .40, 'lights_abbl_on'); flare(s * .87, 5.98, .90, 1, (235, 240, 255), .55, 'lights_fern_on'); flare(s * .99, 5.96, .84, 1, (255, 244, 225), .10, 'lights_pos_on')
-    flare(s * 1.13, 5.93, .90, 1, (255, 150, 30), .26, 'lights_blinker_' + q); flare(s * 1.09, -5.99, .76, -1, (255, 150, 30), .28, 'lights_blinker_' + q); flare(s * 1.28, 4.62, 1.10, 0, (255, 150, 30), .14, 'lights_blinker_' + q, dx=s)
-    flare(s * .73, -5.99, .83, -1, (255, 30, 24), .16, 'lights_pos_on'); flare(s * .91, -5.99, .83, -1, (255, 36, 28), .30, 'lights_brems')
-    flare(s * 1.19, -5.93, .807, -1, (255, 250, 240) if s > 0 else (255, 30, 24), .22 if s > 0 else .34, 'lights_retro' if s > 0 else 'lights_nebbia_on')
-    flare(s * .98, 5.50, 2.93, 1, (255, 250, 235), .07, 'lights_pos_on'); flare(s * 1.0, -5.81, 2.99, -1, (255, 30, 24), .07, 'lights_pos_on')
-A(f'\n[spotlight]\n{N(0, 6.0, .64 + Z, 0, 1, -.13, 255, 248, 228, 90, 30, 72)}\n\n[spotlight]\n{N(0, 6.0, .66 + Z, 0, 1, -.05, 240, 244, 255, 320, 26, 60)}\n')
-A(f'\n[smoke]\n{N(.72, -6.05, .31 + Z, 0, -1, -.2, 1.2, .5)}\nec_fumo\n{N(1.4, .9, -.03, .10, .55, .16, 0, 70, 70, 74)}\n')
-mesh('esterni'); mesh('targa'); mesh('decalc'); wheels(); doors(False)
+    av = lambda x, y, z: x * s > 0 and y > 5.6; di = lambda x, y, z: x * s > 0 and y < -5.6 and z < 1.2; fr = 'luce_freccia_' + ('sx' if s < 0 else 'dx')
+    bagliore('luce_anabb', av, W_, .40, 'lights_abbl_on', 1); bagliore('luce_anabb', av, (235, 240, 255), .58, 'lights_fern_on', 1); bagliore('luce_pos', av, W_, .10, 'lights_pos_on', 1)
+    bagliore(fr, av, A_, .26, 'lights_blinker_' + q, 1); bagliore(fr, di, A_, .28, 'lights_blinker_' + q, -1); bagliore(fr, lambda x, y, z: 4 < y < 5.2, A_, .14, 'lights_blinker_' + q, 0, s)
+    for a, b in ((.6, .9), (.9, 1.3)): bagliore('luce_pos', lambda x, y, z: di(x, y, z) and a < abs(x) < b, R_, .15, 'lights_pos_on', -1)
+    bagliore('luce_stop', di, (255, 36, 28), .30, 'lights_brems', -1); bagliore('luce_retro', di, (255, 250, 240), .22, 'lights_retro', -1); bagliore('luce_nebbia', di, R_, .34, 'lights_nebbia_on', -1)
+    bagliore('luce_pos', lambda x, y, z: x * s > 0 and 5 < y < 5.5 and z > 2.5, (255, 226, 170), .09, 'lights_pos_on', 1); bagliore('luce_pos', lambda x, y, z: x * s > 0 and y < -5.6 and z > 2.5, R_, .09, 'lights_pos_on', -1)
+A(f'\n[spotlight]\n{N(0, 6.0, ZN(6.0, .64), 0, 1, -.13, 255, 248, 228, 90, 30, 72)}\n\n[spotlight]\n{N(0, 6.0, ZN(6.0, .66), 0, 1, -.05, 240, 244, 255, 320, 26, 60)}\n')
+A(f'\n[smoke]\n{N(.72, -6.05, ZN(-6.05, .31), 0, -1, -.2, 1.2, .5)}\nec_fumo\n{N(1.4, .9, -.03, .10, .55, .16, 0, 70, 70, 74)}\n')
+mesh('esterni'); mesh('feritoia', vis('ec_feritoia_via', 0)); mesh('targa'); mesh('targa_post', '[matl]\nec_targa.dds\n0\n' + ENV % .35 + '[matl_lightmap]\nec_luce_targa.dds\nlights_pos_on\n', mats=False); mesh('decalc'); wheels(); doors(False)
 LUCI = (('luce_anabb', 'lights_abbl_on'), ('luce_fern', 'lights_fern_on'), ('luce_pos', 'lights_pos_on'), ('luce_stop', 'lights_brems'), ('luce_retro', 'lights_retro'), ('luce_nebbia', 'lights_nebbia_on'), ('luce_freccia_sx', 'lights_blinker_l'), ('luce_freccia_dx', 'lights_blinker_r'))
 luce = lambda n, v: mesh(n, vis(v), ''.join(f'[matl]\n{t}\n0\n[matl_nightmap]\n{t}\n\n' for t in I['meshes'][n]), mats=False)
 for n, v in LUCI: luce(n, v)
@@ -84,17 +93,18 @@ for k in I['lamps']: mesh('spia_' + k, vis('spia_' + k), '[matl]\nec_spie.dds\n0
 for n in CT:
     if n not in FATTE and n not in ('lcd', 'orologio'): mesh(n)
 mesh('orologio', inside=False); mesh('lcd', inside=False); mesh('avm_schermo', inside=False); mesh('display_ant', inside=False); mesh('display_lat', inside=False); mesh('display_int', inside=False)
-for n, k in (('display_ant_txt', 0), ('display_lat_txt', 1), ('display_int_txt', 2), ('avm_txt0', 3), ('avm_txt1', 4), ('lcd_txt', 5), ('lcd_txt2', 12), ('orologio_txt', 13), ('km_txt', 14), ('targa_txt_f', 6), ('targa_txt_b', 7), *[('numero_' + c, 8 + t) for c, t in zip('012345', (0, 0, 1, 1, 1, 0))]): mesh(n, (vis('ec_num_pos', n[-1]) if n[:6] == 'numero' else '') + f'[matl]\nec_testo.dds\n0\n[useTextTexture]\n{k}\n[matl_alpha]\n2\n' + (f'[matl_nightmap]\n{"ec_ambra" if k < 3 or k == 13 else "ec_verde"}.dds\n' if k < 5 or k == 13 else '[matl_lightmap]\nec_bianco.dds\nluce_strum\n' if k == 14 else ''), mats=False)
+for n, k in (('display_ant_txt', 0), ('display_lat_txt', 1), ('display_int_txt', 2), ('avm_txt0', 3), ('avm_txt1', 4), ('lcd_txt', 5), ('lcd_txt2', 12), ('orologio_txt', 13), ('km_txt', 14), ('targa_txt_f', 6), ('targa_txt_b', 7), *[('numero_' + c, t) for c, t in zip('0123456', (8, 8, 9, 9, 9, 8, 15))]): mesh(n, (vis('ec_num_pos', n[-1]) if n[:6] == 'numero' else '') + f'[matl]\nec_testo.dds\n0\n[useTextTexture]\n{k}\n[matl_alpha]\n2\n' + (f'[matl_nightmap]\n{"ec_ambra" if k < 3 or k == 13 else "ec_verde"}.dds\n' if k < 5 or k == 13 else '[matl_lightmap]\nec_bianco.dds\nluce_strum\n' if k == 14 else ''), mats=False)
 for k, f in ((0, -84), (1, 84)): mesh(f'tergi_{k}', rot('wiper_pos', f)); mesh(f'wiperblade_{k}', rot('wiper_pos', f))
 for n in ('specchio_sx', 'specchio_dx', 'specchio_int'): mesh(n, inside=False)
 FIN = tr('finestrino', -.50)
 for n in ('vetri_int', 'finestrino_int', 'parabrezza_int', 'vetri_est', 'finestrino_est', 'parabrezza_est'): mesh(n, *((FIN,) if n[:3] == 'fin' else ()), inside=False)
+mesh('decalc_vetro', inside=False); mesh('numero_7', vis('ec_num_pos', 7) + '[matl]\nec_testo.dds\n0\n[useTextTexture]\n8\n[matl_alpha]\n2\n', mats=False)      # these lie on the rear glass: after it, or their empty parts would hide it
 doors(True)
 for n in ('pioggia_sx', 'pioggia_dx', 'pioggia_post', 'pioggia_fin', 'pioggia_ant'): mesh(n, *((FIN,) if n == 'pioggia_fin' else ()), inside=False)
-A('\n[LOD]\n0\n'); mesh('carrozzeria'); mesh('esterni'); wheels(); doors(False)
+A('\n[LOD]\n0\n'); mesh('carrozzeria'); mesh('esterni'); mesh('feritoia', vis('ec_feritoia_via', 0)); wheels(); doors(False)
 for n, v in LUCI: luce(n, v)
-mesh('decalc'); mesh('targa')
-[mesh(n, inside=False) for n in (*sorted(FUORI), 'vetri_est')]; mesh('finestrino_est', FIN, inside=False); mesh('parabrezza_est', inside=False); doors(True)
+mesh('decalc'); mesh('targa'); mesh('targa_post')
+[mesh(n, inside=False) for n in (*sorted(FUORI), 'vetri_est')]; mesh('finestrino_est', FIN, inside=False); mesh('parabrezza_est', inside=False); mesh('decalc_vetro', inside=False); doors(True)
 manca = set(I['meshes']) - FATTE; assert not manca, manca
 w('Model/ec_model.cfg', '\n'.join(out))
 # ------------------------------------------------------------------ paths + cabin

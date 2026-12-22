@@ -1,5 +1,5 @@
 """(run it from the sorgenti folder: python strumenti/vista.py out.png)  Quick look at the model without the game: flat-shaded views of the outside meshes. vista.py out.png [views]"""
-import sys, os, numpy as np
+import sys, os, numpy as np; sys.path.insert(0, os.getcwd())
 from PIL import Image, ImageDraw
 out = sys.argv[1]; views = sys.argv[2].split(',') if len(sys.argv) > 2 else ['R', 'L', 'F', 'B', 'FR', 'BL']
 src = open('model.py', encoding='utf-8').read(); i = src.index("# ---------------------------------------------------------------- write")
